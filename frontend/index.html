@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Padaria Favorito - Tradição e Sabor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Poppins', sans-serif; background-color: #fbf8f1; color: #4a2c2a; }
+
+        /* Menu de Navegação Global */
+        header { background-color: #ffffff; border-bottom: 2px solid #e8dec9; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .top-bar { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: #4a2c2a; cursor: pointer; }
+        .logo span { color: #d4a373; }
+        nav ul { display: flex; list-style: none; gap: 15px; }
+        nav button { background: none; border: none; color: #4a2c2a; font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; cursor: pointer; padding: 10px 15px; border-radius: 6px; transition: all 0.3s; }
+        nav button:hover, nav button.active-nav { background-color: #fdf5e6; color: #d4a373; }
+
+        /* Controle das Seções (SPA) */
+        .page-section { display: none; padding: 40px 20px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.5s ease-in-out; }
+        .page-section.active-section { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Estilos Reutilizáveis */
+        .hero { background-color: #4a2c2a; background-image: radial-gradient(#d4a373 1px, transparent 1px); background-size: 20px 20px; color: #fbf8f1; text-align: center; padding: 60px 20px; border-radius: 12px; margin-bottom: 40px; border-bottom: 5px solid #d4a373; }
+        .hero h1 { font-family: 'Playfair Display', serif; font-size: 3.2rem; color: #d4a373; margin-bottom: 10px; }
+        .section-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 30px; color: #4a2c2a; border-bottom: 2px solid #d4a373; display: inline-block; padding-bottom: 5px;}
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        
+        .info-card { background: white; padding: 30px; border-radius: 12px; border: 1px solid #f0eadd; text-align: center; box-shadow: 0 10px 20px rgba(0,0,0,0.03); transition: transform 0.3s; }
+        .info-card:hover { transform: translateY(-5px); border-color: #d4a373; }
+        .info-card h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: #4a2c2a; margin: 15px 0; }
+        .info-card p { color: #7a6b63; font-size: 0.95rem; line-height: 1.6; }
+
+        /* Estilos Específicos do Cardápio (Visual Bonitinho) */
+        .shop-container { display: grid; grid-template-columns: 3fr 1fr; gap: 40px; }
+        @media (max-width: 900px) { .shop-container { grid-template-columns: 1fr; } }
+        
+        .tabs-container { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; border-bottom: 2px solid #e8dec9; padding-bottom: 10px; }
+        .tab-btn { background: none; border: none; font-family: 'Playfair Display', serif; font-size: 1.1rem; padding: 8px 18px; cursor: pointer; color: #7a6b63; border-radius: 20px; transition: all 0.3s ease; }
+        .tab-btn:hover { color: #4a2c2a; background-color: #f0eadd; }
+        .tab-btn.active { background-color: #4a2c2a; color: #d4a373; font-weight: bold; }
+
+        .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; }
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 20px rgba(0,0,0,0.04); transition: all 0.3s ease; display: flex; flex-direction: column; border: 1px solid #f0eadd;}
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(212,163,115,0.2); border-color: #d4a373;}
+        .card-ilustracao { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 4.5rem; background: #fdf5e6; border-bottom: 1px solid #f0eadd;}
+        .card-body { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
+        .card h3 { font-family: 'Playfair Display', serif; color: #4a2c2a; font-size: 1.3rem; margin-bottom: 8px; }
+        .card p { font-size: 0.88rem; color: #7a6b63; margin-bottom: 15px; flex-grow: 1; line-height: 1.4;}
+        .card-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #d4a373; padding-top: 12px; }
+        .preco { font-weight: 600; font-size: 1.2rem; color: #4a2c2a; }
+
+        .btn { background-color: #4a2c2a; color: #fbf8f1; border: 1px solid #4a2c2a; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-family: 'Poppins', sans-serif; transition: all 0.3s; }
+        .btn:hover { background-color: #d4a373; color: #4a2c2a; border-color: #d4a373;}
+
+        /* Sidebar do Carrinho */
+        .sidebar { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 20px rgba(0,0,0,0.04); position: sticky; top: 100px; border-top: 5px solid #4a2c2a; border: 1px solid #f0eadd; height: fit-content;}
+        .sidebar h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 25px; color: #4a2c2a; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 0.9rem; margin-bottom: 8px; font-weight: 600; color: #4a2c2a;}
+        .input-group input { width: 100%; padding: 12px; border: 1px solid #d4a373; border-radius: 6px; font-family: 'Poppins', sans-serif; background-color: #fbf8f1;}
+        .total-display { font-size: 1.8rem; font-weight: bold; color: #d4a373; text-align: right; margin: 20px 0; font-family: 'Playfair Display', serif;}
+        .btn-block { width: 100%; font-size: 1.1rem; padding: 14px; background-color: #d4a373; color: #4a2c2a; border: none; cursor: pointer; font-weight: bold; border-radius: 6px; transition: 0.3s;}
+        .btn-block:hover { background-color: #4a2c2a; color: #d4a373; }
+
+        .status-msg { margin-top: 15px; padding: 12px; border-radius: 6px; display: none; font-size: 0.9rem; text-align: center; font-weight: 600;}
+        .status-sucesso { background-color: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        .status-erro { background-color: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+        /* Tabela de Unidades e Horários */
+        .horarios-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.03); border: 1px solid #f0eadd;}
+        .horarios-table th, .horarios-table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid #e0d5c8; }
+        .horarios-table th { background: #4a2c2a; color: #d4a373; font-family: 'Playfair Display', serif; font-size: 1.1rem;}
+
+        footer { background: #4a2c2a; color: #fbf8f1; text-align: center; padding: 25px; font-size: 0.9rem; border-top: 5px solid #d4a373; margin-top: 60px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-bar">
+            <div class="logo" onclick="navegarPara('institucional')">🥖 Padaria <span>Favorito</span></div>
+            <nav>
+                <ul>
+                    <li><button id="btn-institucional" class="active-nav" onclick="navegarPara('institucional')">Institucional</button></li>
+                    <li><button id="btn-cardapio" onclick="navegarPara('cardapio')">Cardápio & Pedidos</button></li>
+                    <li><button id="btn-corporativo" onclick="navegarPara('corporativo')">Corporativo</button></li>
+                    <li><button id="btn-eventos" onclick="navegarPara('eventos')">Eventos</button></li>
+                    <li><button id="btn-unidades" onclick="navegarPara('unidades')">Unidades</button></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="sec-institucional" class="page-section active-section">
+        <div class="hero">
+            <h1>A Mais Querida de São Paulo</h1>
+            <p style="font-size: 1.2rem; font-weight: 300;">Tradição, afeto e receitas artesanais feitas para você todos os dias.</p>
+        </div>
+        <h2 class="section-title">Nossa História</h2>
+        <div class="grid-3">
+            <div class="info-card">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🕰️</div>
+                <h3>Desde 1998</h3>
+                <p>Nascemos do sonho de trazer a verdadeira panificação artesanal para as ruas de São Paulo, mantendo receitas de família vivas.</p>
+            </div>
+            <div class="info-card">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🌾</div>
+                <h3>Ingredientes Nobres</h3>
+                <p>Trabalhamos exclusivamente com farinhas selecionadas, fermentação natural longa e os melhores laticínios do mercado.</p>
+            </div>
+            <div class="info-card">
+                <div style="font-size: 3rem; margin-bottom: 15px;">👨‍🍳</div>
+                <h3>Mestres Padeiros</h3>
+                <p>Nossa equipe é formada por especialistas apaixonados que garantem fornadas quentinhas a qualquer hora do dia.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-cardapio" class="page-section">
+        <h2 class="section-title">Faça seu Pedido</h2>
+        <div class="shop-container">
+            <main>
+                <div class="tabs-container">
+                    <button class="tab-btn active" onclick="filtrarCategoria('Todos', this)">Todos os Itens</button>
+                    <button class="tab-btn" onclick="filtrarCategoria('Paes', this)">🥖 Pães</button>
+                    <button class="tab-btn" onclick="filtrarCategoria('Sanduiches', this)">🥪 Sanduíches</button>
+                    <button class="tab-btn" onclick="filtrarCategoria('Bolos', this)">🍰 Bolos & Tortas</button>
+                    <button class="tab-btn" onclick="filtrarCategoria('Salgados', this)">🥟 Salgados</button>
+                    <button class="tab-btn" onclick="filtrarCategoria('Doces', this)">🍩 Docinhos</button>
+                    <button class="tab-btn" onclick="filtrarCategoria('Bebidas', this)">☕ Bebidas</button>
+                </div>
+
+                <div class="card-grid" id="produtos-container">
+                    <p style="padding: 20px; font-style: italic;">Acendendo os fornos...</p>
+                </div>
+            </main>
+
+            <aside class="sidebar">
+                <h2>Seu Carrinho</h2>
+                <div class="input-group">
+                    <label for="cliente_nome">Nome Completo</label>
+                    <input type="text" id="cliente_nome" placeholder="Ex: Maria Antonieta">
+                </div>
+                <div class="input-group">
+                    <label>Valor Total</label>
+                    <div class="total-display">R$ <span id="total_pedido">0.00</span></div>
+                </div>
+                <button class="btn-block" onclick="enviarPedido()">Finalizar Pedido</button>
+                <div id="mensagem" class="status-msg"></div>
+            </aside>
+        </div>
+    </section>
+
+    <section id="sec-corporativo" class="page-section">
+        <div class="hero" style="background-image: none; background-color: #3d231d;">
+            <h1>Soluções Corporativas</h1>
+            <p style="font-size: 1.2rem; font-weight: 300;">Coffee breaks e faturamento facilitado para sua empresa.</p>
+        </div>
+        <div class="grid-3">
+            <div class="info-card">
+                <h3>☕ Coffee Breaks</h3>
+                <p>Kits corporativos com mini croissants, salgados finos, bolos caseiros e sucos naturais para reuniões e treinamentos.</p>
+            </div>
+            <div class="info-card">
+                <h3>🍽️ Refeições Diárias</h3>
+                <p>Fornecimento de almoços embalados e lanches da tarde para colaboradores, com cardápios rotativos.</p>
+            </div>
+            <div class="info-card">
+                <h3>📑 Faturamento B2B</h3>
+                <p>Empresas cadastradas possuem atendimento via WhatsApp exclusivo e faturamento mensal via boleto.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-eventos" class="page-section">
+        <h2 class="section-title">Festas & Encomendas</h2>
+        <div class="grid-3">
+            <div class="info-card">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🎂</div>
+                <h3>Bolos Decorados</h3>
+                <p>Personalize seu bolo de aniversário! Escolha a massa, recheio e a decoração para o seu evento.</p>
+            </div>
+            <div class="info-card">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🧀</div>
+                <h3>Tábuas de Frios</h3>
+                <p>Montagem artesanal de queijos nobres, embutidos, azeitonas e pães rústicos para recepções elegantes.</p>
+            </div>
+            <div class="info-card">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🥟</div>
+                <h3>Centos de Salgados</h3>
+                <p>Salgadinhos fritos na hora (coxinha, kibe, bolinha de queijo) e assados folhados para a sua festa.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="sec-unidades" class="page-section">
+        <h2 class="section-title">Nossas Lojas em São Paulo</h2>
+        <div class="grid-3" style="margin-bottom: 40px;">
+            <div class="info-card">
+                <h3>📍 Pinheiros</h3>
+                <p>Rua dos Pinheiros, 450</p>
+                <p style="color:#d4a373; font-weight:bold; margin-top:10px;">🕒 24 Horas</p>
+            </div>
+            <div class="info-card">
+                <h3>📍 Itaim Bibi</h3>
+                <p>Rua Clodomiro Amazonas, 1100</p>
+                <p style="color:#d4a373; font-weight:bold; margin-top:10px;">🕒 06h às 23h</p>
+            </div>
+            <div class="info-card">
+                <h3>📍 Higienópolis</h3>
+                <p>Av. Angélica, 1850</p>
+                <p style="color:#d4a373; font-weight:bold; margin-top:10px;">🕒 06h às 22h</p>
+            </div>
+        </div>
+
+        <h2 class="section-title">Horários de Buffet</h2>
+        <table class="horarios-table">
+            <thead>
+                <tr>
+                    <th>Refeição</th>
+                    <th>Dias da Semana</th>
+                    <th>Horário</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Café da Manhã Colonial</strong></td>
+                    <td>Sábados, Domingos e Feriados</td>
+                    <td>07:00h às 11:30h</td>
+                </tr>
+                <tr>
+                    <td><strong>Almoço por Quilo</strong></td>
+                    <td>Segunda a Sábado</td>
+                    <td>11:30h às 15:30h</td>
+                </tr>
+                <tr>
+                    <td><strong>Buffet de Sopas e Caldos</strong></td>
+                    <td>Todos os Dias</td>
+                    <td>18:00h às 22:30h</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 Padaria Favorito - Todos os direitos reservados.</p>
+    </footer>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000/api';
+        let todosProdutos = [];
+        let total = 0;
+
+        // Ícones super detalhados para cada produto
+        const iconesIlustrativos = {
+            1: '🥖', 2: '🥐', 3: '🥪', 4: '🥗',
+            5: '🍰', 6: '🎂', 7: '🥧',
+            8: '🥟', 9: '🥠', 10: '🧆',
+            11: '🍩', 12: '🍫', 13: '☕', 14: '🍹'
+        };
+
+        // Navegação das páginas (SPA)
+        function navegarPara(secaoId) {
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active-section'));
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-nav'));
+
+            document.getElementById(`sec-${secaoId}`).classList.add('active-section');
+            document.getElementById(`btn-${secaoId}`).classList.add('active-nav');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Buscar produtos do Python Back-end
+        async function carregarProdutos() {
+            try {
+                const res = await fetch(`${API_URL}/produtos`);
+                const data = await res.json();
+                if (data.status === 'sucesso') {
+                    todosProdutos = data.produtos;
+                    renderizarProdutos(todosProdutos);
+                }
+            } catch (err) {
+                document.getElementById('produtos-container').innerHTML = '<p style="color:#c62828;">Erro ao carregar cardápio. Certifique-se de que o Back-end está ativo.</p>';
+            }
+        }
+
+        // Desenhar os cards ricos visualmente
+        function renderizarProdutos(lista) {
+            const container = document.getElementById('produtos-container');
+            container.innerHTML = '';
+
+            if (lista.length === 0) {
+                container.innerHTML = '<p style="padding: 20px; grid-column: 1/-1;">Nenhum item nesta categoria.</p>';
+                return;
+            }
+
+            lista.forEach(p => {
+                const icone = iconesIlustrativos[p.id] || '🍽️';
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-ilustracao">${icone}</div>
+                        <div class="card-body">
+                            <h3>${p.nome}</h3>
+                            <p>${p.descricao}</p>
+                            <div class="card-footer">
+                                <div class="preco">R$ ${p.preco.toFixed(2)}</div>
+                                <button class="btn" onclick="adicionarAoTotal(${p.preco})">Eu Quero</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Filtrar categorias dentro da aba cardápio
+        function filtrarCategoria(categoria, elementoBotao) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            elementoBotao.classList.add('active');
+
+            if (categoria === 'Todos') {
+                renderizarProdutos(todosProdutos);
+            } else {
+                const filtrados = todosProdutos.filter(p => p.categoria === categoria);
+                renderizarProdutos(filtrados);
+            }
+        }
+
+        // Carrinho
+        function adicionarAoTotal(valor) {
+            total += valor;
+            document.getElementById('total_pedido').innerText = total.toFixed(2);
+        }
+
+        // Enviar pedido para o Back-end
+        async function enviarPedido() {
+            const nome = document.getElementById('cliente_nome').value.trim();
+            const msgDiv = document.getElementById('mensagem');
+
+            if (!nome || total <= 0) {
+                msgDiv.className = 'status-msg status-erro';
+                msgDiv.innerText = 'Preencha seu nome e adicione itens.';
+                msgDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/pedidos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cliente_nome: nome, total: total })
+                });
+
+                const data = await res.json();
+                if (data.status === 'sucesso') {
+                    msgDiv.className = 'status-msg status-sucesso';
+                    msgDiv.innerText = 'Pedido confirmado! Logo sairá do forno.';
+                    total = 0;
+                    document.getElementById('total_pedido').innerText = '0.00';
+                    document.getElementById('cliente_nome').value = '';
+                }
+            } catch (err) {
+                msgDiv.className = 'status-msg status-erro';
+                msgDiv.innerText = 'Erro ao processar pedido.';
+            }
+            msgDiv.style.display = 'block';
+        }
+
+        carregarProdutos();
+    </script>
+</body>
+</html>
